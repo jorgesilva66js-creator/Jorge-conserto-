@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jorge Conserto - Sistema Pro v5.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none; }
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .modal { transition: opacity 0.2s ease; }
+        .calendar-day { transition: all 0.2s; cursor: pointer; }
+        .calendar-day:hover { background-color: #fef3c7; transform: scale(1.05); }
+        .client-card:hover { transform: translateY(-2px); transition: all 0.2s; }
+        .status-badge { transition: all 0.2s; }
+        .nav-link.active-nav { background-color: #ea580c !important; color: white !important; }
+        .mobile-nav-link.active-mobile-nav { color: #f97316 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 pb-24 md:pb-0 md:pl-64">
+
+    <!-- SIDEBAR / MENU LATERAL -->
+    <aside class="hidden md:flex flex-col w-64 bg-slate-900 text-white fixed h-full left-0 top-0 p-5 justify-between z-40">
+        <div>
+            <div id="side-logo-container" class="flex flex-col items-center mb-8 border-b border-slate-800 pb-4">
+                <img id="side-logo" src="https://via.placeholder.com/80?text=LOGO" class="w-20 h-20 rounded-full object-cover mb-2 border-2 border-orange-500">
+                <h1 id="side-firm-name" class="text-lg font-bold tracking-wider">Jorge Conserto</h1>
+            </div>
+            <nav class="space-y-1">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="layout-dashboard"></i> Painel Geral
+                </button>
+                <button onclick="switchTab('os')" data-tab="os" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="file-text"></i> Ordens de Serviço
+                </button>
+                <button onclick="switchTab('clients')" data-tab="clients" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="users"></i> Clientes
+                </button>
+                <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="calendar"></i> Agenda
+                </button>
+                <button onclick="switchTab('priceList')" data-tab="priceList" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="tags"></i> Tabela de Preços
+                </button>
+                <button onclick="switchTab('stock')" data-tab="stock" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="box"></i> Estoque
+                </button>
+                <button onclick="switchTab('tools')" data-tab="tools" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="calculator"></i> Calc. Rebobinagem
+                </button>
+                <button onclick="switchTab('profile')" data-tab="profile" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-gray-400">
+                    <i data-lucide="settings"></i> Perfil da Firma
+                </button>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- MENU INFERIOR MOBILE -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-white flex justify-around py-3 border-t border-slate-800 z-50">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span class="text-[10px]">Painel</span>
+        </button>
+        <button onclick="switchTab('os')" data-tab="os" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+            <span class="text-[10px]">O.S.</span>
+        </button>
+        <button onclick="switchTab('clients')" data-tab="clients" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span class="text-[10px]">Clientes</span>
+        </button>
+        <button onclick="switchTab('schedule')" data-tab="schedule" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="calendar" class="w-5 h-5"></i>
+            <span class="text-[10px]">Agenda</span>
+        </button>
+        <button onclick="switchTab('priceList')" data-tab="priceList" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="tags" class="w-5 h-5"></i>
+            <span class="text-[10px]">Preços</span>
+        </button>
+        <button onclick="switchTab('stock')" data-tab="stock" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="box" class="w-5 h-5"></i>
+            <span class="text-[10px]">Estoque</span>
+        </button>
+        <button onclick="switchTab('tools')" data-tab="tools" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="calculator" class="w-5 h-5"></i>
+            <span class="text-[10px]">Oficina</span>
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="mobile-nav-link flex flex-col items-center gap-1 text-gray-400">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            <span class="text-[10px]">Perfil</span>
+        </button>
+    </nav>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="p-4 md:p-8 max-w-7xl mx-auto">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h2 id="page-title" class="text-3xl font-black text-slate-900">Painel Geral</h2>
+                <p id="current-date" class="text-sm text-gray-500 font-medium"></p>
+            </div>
+            <div class="hidden sm:block">
+                <div class="flex items-center gap-3 bg-white p-2 pr-5 rounded-full shadow-sm border">
+                    <img id="header-logo" src="https://via.placeholder.com/40" class="w-10 h-10 rounded-full object-cover">
+                    <span id="header-firm-name" class="font-bold text-sm">Jorge Conserto</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SEÇÃO: DASHBOARD -->
+        <section id="dashboard" class="tab-content active space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-b-4 border-blue-500">
+                    <p class="text-xs font-bold text-gray-400 uppercase">Abertas</p>
+                    <p id="dash-abertas" class="text-3xl font-black mt-1">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-b-4 border-orange-500">
+                    <p class="text-xs font-bold text-gray-400 uppercase">Em Execução</p>
+                    <p id="dash-andamento" class="text-3xl font-black mt-1">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-b-4 border-purple-500">
+                    <p class="text-xs font-bold text-gray-400 uppercase">Prontas</p>
+                    <p id="dash-prontas" class="text-3xl font-black mt-1">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-b-4 border-green-500">
+                    <p class="text-xs font-bold text-gray-400 uppercase">Faturamento Mês</p>
+                    <p id="dash-faturamento" class="text-3xl font-black mt-1 text-green-600">R$ 0</p>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                    <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="alert-circle" class="text-red-500"></i> Peças com Estoque Baixo</h3>
+                    <div id="low-stock-list" class="space-y-3"></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                    <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="star" class="text-yellow-500"></i> Melhores Clientes</h3>
+                    <div id="top-clients-list" class="space-y-3"></div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-r from-orange-50 to-amber-50 p-4 rounded-2xl shadow-sm border flex flex-wrap gap-3 justify-between items-center">
+                <div class="flex items-center gap-2"><i data-lucide="trending-up" class="text-orange-500"></i><span class="font-bold text-sm">Status Rápido:</span></div>
+                <div class="flex gap-3 flex-wrap">
+                    <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs"><i data-lucide="clock" class="w-3 h-3 inline"></i> Aguardando aprovação</span>
+                    <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs"><i data-lucide="settings" class="w-3 h-3 inline"></i> Em manutenção</span>
+                    <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs"><i data-lucide="check-circle" class="w-3 h-3 inline"></i> Pronto para retirada</span>
+                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs"><i data-lucide="truck" class="w-3 h-3 inline"></i> Entregue</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: ORDENS DE SERVIÇO -->
+        <section id="os" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                <h3 class="font-bold mb-4 text-xl flex items-center gap-2"><i data-lucide="clipboard-list"></i> Nova Ordem de Serviço</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <select id="os-client-select" class="p-3 bg-gray-50 border rounded-xl outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="">Selecione o Cliente</option>
+                    </select>
+                    <select id="os-type" class="p-3 bg-gray-50 border rounded-xl outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="">Tipo do Aparelho</option>
+                        <option value="Micro-ondas">🍿 Micro-ondas</option>
+                        <option value="Máquina de Lavar">🧺 Máquina de Lavar</option>
+                        <option value="Geladeira/Refrigerador">❄️ Geladeira/Refrigerador</option>
+                        <option value="Ferro de Passar">👕 Ferro de Passar</option>
+                        <option value="Secador de Cabelo">💨 Secador de Cabelo</option>
+                        <option value="Furadeira/Parafusadeira">🔧 Furadeira/Parafusadeira</option>
+                        <option value="Liquidificador">🥤 Liquidificador</option>
+                        <option value="Ventilador">🌀 Ventilador</option>
+                        <option value="Televisor">📺 Televisor</option>
+                        <option value="Computador/Notebook">💻 Computador/Notebook</option>
+                        <option value="Ar Condicionado">❄️ Ar Condicionado</option>
+                        <option value="Aspirador de Pó">🧹 Aspirador de Pó</option>
+                        <option value="Outro">📦 Outro</option>
+                    </select>
+                    <input type="text" id="os-brand" placeholder="Marca do Aparelho" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="text" id="os-model" placeholder="Modelo do Aparelho" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="text" id="os-serial" placeholder="Número de Série (opcional)" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <textarea id="os-problem" placeholder="Defeito relatado pelo cliente" rows="2" class="md:col-span-2 p-3 bg-gray-50 border rounded-xl outline-none"></textarea>
+                    <textarea id="os-laudo" placeholder="Laudo do técnico (diagnóstico, soluções, observações)" rows="3" class="md:col-span-2 p-3 bg-gray-50 border rounded-xl outline-none"></textarea>
+                    <input type="text" id="os-parts" placeholder="Peças utilizadas" class="md:col-span-2 p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="number" id="os-value" placeholder="Valor Total (R$)" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="number" id="os-warranty" placeholder="Garantia (dias)" class="p-3 bg-gray-50 border rounded-xl outline-none" value="90">
+                    <button onclick="createOS()" class="md:col-span-2 bg-orange-600 text-white font-bold py-3 rounded-xl hover:bg-orange-700 transition flex items-center justify-center gap-2"><i data-lucide="plus-circle"></i> Abrir Ordem de Serviço</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border overflow-x-auto">
+                <table class="w-full text-left min-w-[1000px]">
+                    <thead class="bg-slate-50 border-b">
+                        <tr>
+                            <th class="p-4 text-xs font-bold uppercase">Nº</th>
+                            <th class="p-4 text-xs font-bold uppercase">Cliente</th>
+                            <th class="p-4 text-xs font-bold uppercase">Tipo</th>
+                            <th class="p-4 text-xs font-bold uppercase">Marca/Modelo</th>
+                            <th class="p-4 text-xs font-bold uppercase">Valor</th>
+                            <th class="p-4 text-xs font-bold uppercase">Status</th>
+                            <th class="p-4 text-xs font-bold uppercase">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="os-list-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: CLIENTES -->
+        <section id="clients" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                <h3 class="font-bold mb-4 text-xl flex items-center gap-2"><i data-lucide="user-plus"></i> Novo Cliente</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="text" id="client-name" placeholder="Nome Completo *" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="text" id="client-phone" placeholder="WhatsApp (DDD) *" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="text" id="client-email" placeholder="E-mail" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="text" id="client-document" placeholder="CPF/CNPJ" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="text" id="client-address" placeholder="Endereço completo" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <textarea id="client-obs" placeholder="Observações do cliente" rows="2" class="p-3 bg-gray-50 border rounded-xl outline-none"></textarea>
+                    <select id="client-rank" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                        <option value="5">⭐⭐⭐⭐⭐ (Excelente)</option>
+                        <option value="4">⭐⭐⭐⭐ (Bom)</option>
+                        <option value="3" selected>⭐⭐⭐ (Normal)</option>
+                        <option value="2">⭐⭐ (Dificultoso)</option>
+                        <option value="1">⭐ (Ruim Pagador)</option>
+                    </select>
+                    <button onclick="saveClient()" class="md:col-span-3 bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition flex items-center justify-center gap-2"><i data-lucide="save"></i> Cadastrar Cliente</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="clients-grid"></div>
+        </section>
+
+        <!-- SEÇÃO: AGENDA -->
+        <section id="schedule" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                <h3 class="font-bold mb-4 text-xl flex items-center gap-2"><i data-lucide="calendar"></i> Agenda de Serviços</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold mb-2">Agendar Nova OS</label>
+                        <select id="schedule-os-select" class="w-full p-3 border rounded-xl mb-2">
+                            <option value="">Selecione uma OS</option>
+                        </select>
+                        <input type="date" id="schedule-date" class="w-full p-3 border rounded-xl mb-2">
+                        <input type="time" id="schedule-time" class="w-full p-3 border rounded-xl mb-2">
+                        <button onclick="addSchedule()" class="w-full bg-orange-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2"><i data-lucide="clock"></i> Agendar</button>
+                    </div>
+                    <div id="schedule-list" class="max-h-96 overflow-y-auto space-y-2"></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border p-4">
+                <div class="grid grid-cols-7 gap-1 text-center text-sm font-bold mb-2">
+                    <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                </div>
+                <div id="calendar-days" class="grid grid-cols-7 gap-1 text-center"></div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: TABELA DE PREÇOS -->
+        <section id="priceList" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                <h3 class="font-bold mb-4 text-xl flex items-center gap-2"><i data-lucide="tags"></i> Catálogo de Preços de Serviços</h3>
+                <p class="text-sm text-gray-500 mb-4">Cadastre os serviços oferecidos com seus respectivos preços</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="text" id="service-name" placeholder="Nome do Serviço" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="text" id="service-category" placeholder="Categoria" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="number" id="service-price" placeholder="Preço (R$)" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <textarea id="service-desc" placeholder="Descrição adicional" rows="2" class="md:col-span-3 p-3 bg-gray-50 border rounded-xl outline-none"></textarea>
+                    <button onclick="saveService()" class="md:col-span-3 bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 transition flex items-center justify-center gap-2"><i data-lucide="plus-circle"></i> Adicionar Serviço</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 border-b">
+                            <tr>
+                                <th class="p-4 text-xs font-bold uppercase">Serviço</th>
+                                <th class="p-4 text-xs font-bold uppercase">Categoria</th>
+                                <th class="p-4 text-xs font-bold uppercase">Preço</th>
+                                <th class="p-4 text-xs font-bold uppercase">Descrição</th>
+                                <th class="p-4 text-xs font-bold uppercase">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="services-list-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL EDITAR SERVIÇO -->
+        <div id="editServiceModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 modal">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6">
+                <h3 class="text-xl font-bold mb-4">Editar Serviço</h3>
+                <input type="hidden" id="edit-service-id">
+                <div class="space-y-3">
+                    <input type="text" id="edit-service-name" placeholder="Nome do Serviço" class="w-full p-3 border rounded-xl">
+                    <input type="text" id="edit-service-category" placeholder="Categoria" class="w-full p-3 border rounded-xl">
+                    <input type="number" id="edit-service-price" placeholder="Preço (R$)" class="w-full p-3 border rounded-xl">
+                    <textarea id="edit-service-desc" placeholder="Descrição" rows="2" class="w-full p-3 border rounded-xl"></textarea>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button onclick="saveEditService()" class="flex-1 bg-orange-600 text-white py-2 rounded-xl font-bold">Salvar</button>
+                    <button onclick="closeEditServiceModal()" class="flex-1 bg-gray-300 py-2 rounded-xl font-bold">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL EDITAR PEÇA (ESTOQUE) -->
+        <div id="editPartModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 modal">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6">
+                <h3 class="text-xl font-bold mb-4">Editar Peça do Estoque</h3>
+                <input type="hidden" id="edit-part-id">
+                <div class="space-y-3">
+                    <label class="block text-sm font-medium text-gray-700">Nome da Peça</label>
+                    <input type="text" id="edit-part-name" placeholder="Nome da Peça" class="w-full p-3 border rounded-xl">
+                    <label class="block text-sm font-medium text-gray-700">Quantidade</label>
+                    <input type="number" id="edit-part-qty" placeholder="Quantidade" class="w-full p-3 border rounded-xl">
+                    <label class="block text-sm font-medium text-gray-700">Quantidade Mínima</label>
+                    <input type="number" id="edit-part-minqty" placeholder="Quantidade Mínima" class="w-full p-3 border rounded-xl">
+                    <label class="block text-sm font-medium text-gray-700">Preço de Custo (R$)</label>
+                    <input type="number" id="edit-part-cost" placeholder="Preço de Custo (R$)" step="0.01" class="w-full p-3 border rounded-xl">
+                    <label class="block text-sm font-medium text-gray-700">Preço de Venda (R$)</label>
+                    <input type="number" id="edit-part-price" placeholder="Preço de Venda (R$)" step="0.01" class="w-full p-3 border rounded-xl">
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button onclick="saveEditPart()" class="flex-1 bg-orange-600 text-white py-2 rounded-xl font-bold">Salvar</button>
+                    <button onclick="closeEditPartModal()" class="flex-1 bg-gray-300 py-2 rounded-xl font-bold">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL VISUALIZAR OS -->
+        <div id="previewModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 modal">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                <div class="sticky top-0 bg-white p-4 border-b flex justify-between items-center">
+                    <h3 class="text-xl font-bold flex items-center gap-2"><i data-lucide="eye"></i> Pré-visualização da OS</h3>
+                    <button onclick="closePreviewModal()" class="text-gray-500 hover:text-gray-700"><i data-lucide="x" class="w-6 h-6"></i></button>
+                </div>
+                <div id="previewContent" class="p-4"></div>
+                <div class="p-4 border-t flex gap-3">
+                    <button id="sendFromPreviewBtn" class="flex-1 bg-green-600 text-white py-2 rounded-xl font-bold flex items-center justify-center gap-2"><i data-lucide="send"></i> Enviar via WhatsApp</button>
+                    <button onclick="closePreviewModal()" class="flex-1 bg-gray-300 py-2 rounded-xl font-bold">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL EDITAR CLIENTE -->
+        <div id="editClientModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 modal">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+                <h3 class="text-xl font-bold mb-4">Editar Cliente</h3>
+                <input type="hidden" id="edit-client-id">
+                <div class="space-y-3">
+                    <input type="text" id="edit-client-name" placeholder="Nome" class="w-full p-3 border rounded-xl">
+                    <input type="text" id="edit-client-phone" placeholder="WhatsApp" class="w-full p-3 border rounded-xl">
+                    <input type="text" id="edit-client-email" placeholder="E-mail" class="w-full p-3 border rounded-xl">
+                    <input type="text" id="edit-client-document" placeholder="CPF/CNPJ" class="w-full p-3 border rounded-xl">
+                    <input type="text" id="edit-client-address" placeholder="Endereço" class="w-full p-3 border rounded-xl">
+                    <textarea id="edit-client-obs" placeholder="Observações" class="w-full p-3 border rounded-xl" rows="2"></textarea>
+                    <select id="edit-client-rank" class="w-full p-3 border rounded-xl">
+                        <option value="5">⭐⭐⭐⭐⭐ (Excelente)</option>
+                        <option value="4">⭐⭐⭐⭐ (Bom)</option>
+                        <option value="3">⭐⭐⭐ (Normal)</option>
+                        <option value="2">⭐⭐ (Dificultoso)</option>
+                        <option value="1">⭐ (Ruim Pagador)</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button onclick="saveEditClient()" class="flex-1 bg-orange-600 text-white py-2 rounded-xl font-bold">Salvar</button>
+                    <button onclick="closeEditClientModal()" class="flex-1 bg-gray-300 py-2 rounded-xl font-bold">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL EDITAR OS -->
+        <div id="editModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 modal">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+                <h3 class="text-xl font-bold mb-4">Editar Ordem de Serviço</h3>
+                <input type="hidden" id="edit-os-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <select id="edit-client" class="p-3 border rounded-xl"></select>
+                    <select id="edit-type" class="p-3 border rounded-xl">
+                        <option value="">Tipo do Aparelho</option>
+                        <option>Micro-ondas</option><option>Máquina de Lavar</option><option>Geladeira/Refrigerador</option>
+                        <option>Ferro de Passar</option><option>Secador de Cabelo</option><option>Furadeira/Parafusadeira</option>
+                        <option>Liquidificador</option><option>Ventilador</option><option>Televisor</option>
+                        <option>Computador/Notebook</option><option>Ar Condicionado</option><option>Aspirador de Pó</option><option>Outro</option>
+                    </select>
+                    <input id="edit-brand" placeholder="Marca" class="p-3 border rounded-xl">
+                    <input id="edit-model" placeholder="Modelo" class="p-3 border rounded-xl">
+                    <input id="edit-serial" placeholder="Nº Série" class="p-3 border rounded-xl">
+                    <textarea id="edit-problem" placeholder="Defeito relatado" class="md:col-span-2 p-3 border rounded-xl h-20"></textarea>
+                    <textarea id="edit-laudo" placeholder="Laudo do técnico" class="md:col-span-2 p-3 border rounded-xl h-20"></textarea>
+                    <input id="edit-parts" placeholder="Peças utilizadas" class="md:col-span-2 p-3 border rounded-xl">
+                    <input id="edit-value" type="number" placeholder="Valor (R$)" class="p-3 border rounded-xl">
+                    <input id="edit-warranty" type="number" placeholder="Garantia (dias)" class="p-3 border rounded-xl">
+                    <select id="edit-status" class="p-3 border rounded-xl">
+                        <option>Aberta</option><option>Em Andamento</option><option>Prontas</option><option>Entregue</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button onclick="saveEditOS()" class="flex-1 bg-orange-600 text-white py-2 rounded-xl font-bold">Salvar</button>
+                    <button onclick="closeModal()" class="flex-1 bg-gray-300 py-2 rounded-xl font-bold">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO: ESTOQUE (NOVO E COMPLETO) -->
+        <section id="stock" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                <h3 class="font-bold mb-4 text-xl">Gerenciar Estoque</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <input type="text" id="part-name" placeholder="Nome da Peça *" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="number" id="part-qty" placeholder="Quantidade *" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="number" id="part-minqty" placeholder="Quantidade Mínima" class="p-3 bg-gray-50 border rounded-xl outline-none" value="5">
+                    <input type="number" id="part-cost" placeholder="Preço de Custo (R$)" step="0.01" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="number" id="part-price" placeholder="Preço de Venda (R$)" step="0.01" class="p-3 bg-gray-50 border rounded-xl outline-none">
+                    <button onclick="savePart()" class="bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition"><i data-lucide="plus-circle" class="inline mr-2"></i> Adicionar ao Estoque</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border overflow-x-auto">
+                <table class="w-full text-left min-w-[900px]">
+                    <thead class="bg-slate-50 border-b">
+                        <tr>
+                            <th class="p-3 text-xs font-bold uppercase">Peça</th>
+                            <th class="p-3 text-xs font-bold uppercase">Qtd Atual</th>
+                            <th class="p-3 text-xs font-bold uppercase">Qtd Mínima</th>
+                            <th class="p-3 text-xs font-bold uppercase">Custo (R$)</th>
+                            <th class="p-3 text-xs font-bold uppercase">Venda (R$)</th>
+                            <th class="p-3 text-xs font-bold uppercase">Margem</th>
+                            <th class="p-3 text-xs font-bold uppercase">Status</th>
+                            <th class="p-3 text-xs font-bold uppercase">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stock-list-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: CALCULADORA -->
+        <section id="tools" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex items-center gap-2 mb-4 text-slate-800">
+                    <i data-lucide="cable" class="text-orange-500"></i>
+                    <h3 class="font-bold text-xl">Conversor de Fio de Motor (Alumínio para Cobre)</h3>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">Mude o material de enrolamentos originais sem perder o desempenho técnico e a segurança magnética do estator.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Bitola Original de Alumínio (AWG)</label><input type="number" id="calc-awg" placeholder="Ex: 24" class="w-full p-3 border rounded-xl text-sm bg-gray-50"></div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Número de Espiras</label><input type="number" id="calc-espiras" placeholder="Ex: 300" class="w-full p-3 border rounded-xl text-sm bg-gray-50"></div>
+                    <button onclick="calcularRebobinagem()" class="bg-slate-900 text-white font-bold py-3 px-4 rounded-xl text-sm hover:bg-slate-800">Calcular Nova Bitola (Cobre)</button>
+                </div>
+                <div id="calc-result" class="hidden mt-4 p-4 bg-green-50 text-green-800 rounded-xl border border-green-200 text-sm font-medium"></div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: PERFIL -->
+        <section id="profile" class="tab-content space-y-6">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border">
+                <h3 class="text-xl font-bold mb-6">Configurações da Oficina</h3>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Logo da Oficina</label><input type="file" onchange="uploadLogo(this)" class="w-full p-2 border rounded-lg text-sm"><p class="text-[10px] text-gray-400 mt-1">Recomendado: Imagem quadrada 500x500px</p></div>
+                        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nome da Firma</label><input type="text" id="firm-name" class="w-full p-3 bg-gray-50 border rounded-xl outline-none" value="Jorge Conserto"></div>
+                        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Endereço / Cidade</label><input type="text" id="firm-address" class="w-full p-3 bg-gray-50 border rounded-xl outline-none"></div>
+                        <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1">Telefone / Whats</label><input type="text" id="firm-phone" class="w-full p-3 bg-gray-50 border rounded-xl outline-none"></div>
+                        <button onclick="saveProfile()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 transition">Salvar Perfil</button>
+                    </div>
+                    <div class="flex flex-col items-center justify-center border-l pl-8">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-4 text-center">Assinatura Digital da Firma</p>
+                        <div class="w-64 h-32 border-2 border-dashed rounded-xl flex flex-col items-center justify-center bg-gray-50 italic text-gray-400 p-4 text-center">
+                            <i data-lucide="pen-tool" class="w-6 h-6 mb-1 text-gray-300"></i>
+                            <span class="text-xs font-bold text-slate-700" id="signature-preview">Jorge Conserto</span>
+                            <span class="text-[10px] text-gray-400 block mt-1">Garantia Impressa Assinada</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ÁREA DE IMPRESSÃO -->
+    <div id="print-area" class="p-8 hidden">
+        <div class="border-4 border-double border-slate-800 p-6">
+            <div class="flex justify-between items-start mb-6">
+                <div><h1 id="print-firm-name" class="text-2xl font-black uppercase"></h1><p id="print-firm-info" class="text-sm"></p></div>
+                <img id="print-logo" src="" class="w-24 h-24 object-cover rounded-full border">
+            </div>
+            <div class="bg-slate-100 p-4 mb-6">
+                <h2 class="font-bold text-lg border-b border-slate-300 mb-2">ORDEM DE SERVIÇO Nº <span id="print-os-id"></span></h2>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <p><strong>Cliente:</strong> <span id="print-os-client"></span></p><p><strong>Data:</strong> <span id="print-os-date"></span></p>
+                    <p><strong>Tipo:</strong> <span id="print-os-type"></span></p><p><strong>Marca:</strong> <span id="print-os-brand"></span></p>
+                    <p><strong>Modelo:</strong> <span id="print-os-model"></span></p><p><strong>Nº Série:</strong> <span id="print-os-serial"></span></p>
+                    <p><strong>Status:</strong> <span id="print-os-status"></span></p><p><strong>Garantia:</strong> <span id="print-os-warranty"></span> dias</p>
+                </div>
+            </div>
+            <div class="mb-4"><h3 class="font-bold border-b mb-2">DEFEITO RELATADO:</h3><p id="print-os-problem" class="text-sm p-2 bg-gray-50 rounded"></p></div>
+            <div class="mb-4"><h3 class="font-bold border-b mb-2">LAUDO DO TÉCNICO:</h3><p id="print-os-laudo" class="text-sm p-2 bg-gray-50 rounded"></p></div>
+            <div class="mb-4"><h3 class="font-bold border-b mb-2">PEÇAS UTILIZADAS:</h3><p id="print-os-parts" class="text-sm p-2 bg-gray-50 rounded"></p></div>
+            <div class="text-right mb-8"><p class="text-xl font-black">VALOR TOTAL: R$ <span id="print-os-value"></span></p></div>
+            <div class="grid grid-cols-2 gap-12 mt-12 text-center text-xs uppercase font-bold">
+                <div class="border-t border-slate-800 pt-2"><p id="print-signature-name" class="italic text-sm font-serif mb-1"></p>Assinatura da Oficina</div>
+                <div class="border-t border-slate-800 pt-2 mt-5">Assinatura do Cliente</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('jorge_conserto_pro_v7')) || {
+            profile: { name: "Jorge Conserto", address: "", phone: "", logo: "https://via.placeholder.com/150" },
+            os: [],
+            clients: [],
+            stock: [],
+            schedules: [],
+            services: []
+        };
+
+        let currentPreviewOSId = null;
+
+        function saveData() { localStorage.setItem('jorge_conserto_pro_v7', JSON.stringify(db)); renderAll(); }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active-nav'));
+            document.querySelectorAll('.mobile-nav-link').forEach(l => l.classList.remove('active-mobile-nav'));
+            
+            document.getElementById(tabId).classList.add('active');
+            const navBtn = document.querySelector(`.nav-link[data-tab="${tabId}"]`);
+            if(navBtn) navBtn.classList.add('active-nav');
+            const mobileBtn = document.querySelector(`.mobile-nav-link[data-tab="${tabId}"]`);
+            if(mobileBtn) mobileBtn.classList.add('active-mobile-nav');
+            
+            const titles = { dashboard: 'Painel Geral', os: 'Ordens de Serviço', clients: 'Clientes', schedule: 'Agenda', priceList: 'Tabela de Preços', stock: 'Estoque', tools: 'Calculadoras de Oficina', profile: 'Perfil da Firma' };
+            document.getElementById('page-title').innerText = titles[tabId] || 'Painel Geral';
+            lucide.createIcons();
+            if(tabId === 'schedule') renderCalendar();
+        }
+
+        function uploadLogo(input) { const reader = new FileReader(); reader.onload = (e) => { db.profile.logo = e.target.result; saveData(); }; if(input.files[0]) reader.readAsDataURL(input.files[0]); }
+        function saveProfile() { db.profile.name = document.getElementById('firm-name').value; db.profile.address = document.getElementById('firm-address').value; db.profile.phone = document.getElementById('firm-phone').value; saveData(); alert("Perfil atualizado!"); }
+
+        // CLIENTES
+        function saveClient() {
+            const name = document.getElementById('client-name').value, phone = document.getElementById('client-phone').value;
+            if(!name || !phone) return alert("Preencha nome e WhatsApp!");
+            db.clients.push({ 
+                id: Date.now(), name, phone, 
+                email: document.getElementById('client-email').value,
+                document: document.getElementById('client-document').value,
+                address: document.getElementById('client-address').value,
+                obs: document.getElementById('client-obs').value,
+                rank: parseInt(document.getElementById('client-rank').value)
+            });
+            document.getElementById('client-name').value = ""; document.getElementById('client-phone').value = "";
+            document.getElementById('client-email').value = ""; document.getElementById('client-document').value = "";
+            document.getElementById('client-address').value = ""; document.getElementById('client-obs').value = "";
+            saveData();
+        }
+
+        function editClientModal(id) {
+            const c = db.clients.find(c => c.id === id);
+            if(!c) return;
+            document.getElementById('edit-client-id').value = id;
+            document.getElementById('edit-client-name').value = c.name;
+            document.getElementById('edit-client-phone').value = c.phone || '';
+            document.getElementById('edit-client-email').value = c.email || '';
+            document.getElementById('edit-client-document').value = c.document || '';
+            document.getElementById('edit-client-address').value = c.address || '';
+            document.getElementById('edit-client-obs').value = c.obs || '';
+            document.getElementById('edit-client-rank').value = c.rank || 3;
+            document.getElementById('editClientModal').classList.remove('hidden');
+        }
+
+        function saveEditClient() {
+            const id = parseInt(document.getElementById('edit-client-id').value);
+            const idx = db.clients.findIndex(c => c.id === id);
+            if(idx !== -1) {
+                db.clients[idx] = { ...db.clients[idx], 
+                    name: document.getElementById('edit-client-name').value,
+                    phone: document.getElementById('edit-client-phone').value,
+                    email: document.getElementById('edit-client-email').value,
+                    document: document.getElementById('edit-client-document').value,
+                    address: document.getElementById('edit-client-address').value,
+                    obs: document.getElementById('edit-client-obs').value,
+                    rank: parseInt(document.getElementById('edit-client-rank').value)
+                };
+                saveData();
+                alert("Cliente atualizado!");
+            }
+            closeEditClientModal();
+        }
+
+        function closeEditClientModal() { document.getElementById('editClientModal').classList.add('hidden'); }
+
+        // SERVIÇOS
+        function saveService() {
+            const name = document.getElementById('service-name').value;
+            const category = document.getElementById('service-category').value;
+            const price = parseFloat(document.getElementById('service-price').value);
+            const desc = document.getElementById('service-desc').value;
+            if(!name || !category || !price) return alert("Preencha nome, categoria e preço!");
+            db.services.push({ id: Date.now(), name: name, category: category, price: price, desc: desc });
+            document.getElementById('service-name').value = "";
+            document.getElementById('service-category').value = "";
+            document.getElementById('service-price').value = "";
+            document.getElementById('service-desc').value = "";
+            saveData();
+            alert("Serviço adicionado!");
+        }
+
+        function editServiceModal(id) {
+            const service = db.services.find(s => s.id === id);
+            if(!service) return;
+            document.getElementById('edit-service-id').value = id;
+            document.getElementById('edit-service-name').value = service.name;
+            document.getElementById('edit-service-category').value = service.category;
+            document.getElementById('edit-service-price').value = service.price;
+            document.getElementById('edit-service-desc').value = service.desc || '';
+            document.getElementById('editServiceModal').classList.remove('hidden');
+        }
+
+        function saveEditService() {
+            const id = parseInt(document.getElementById('edit-service-id').value);
+            const idx = db.services.findIndex(s => s.id === id);
+            if(idx !== -1) {
+                db.services[idx] = {
+                    ...db.services[idx],
+                    name: document.getElementById('edit-service-name').value,
+                    category: document.getElementById('edit-service-category').value,
+                    price: parseFloat(document.getElementById('edit-service-price').value),
+                    desc: document.getElementById('edit-service-desc').value
+                };
+                saveData();
+                alert("Serviço atualizado!");
+            }
+            closeEditServiceModal();
+        }
+
+        function closeEditServiceModal() { document.getElementById('editServiceModal').classList.add('hidden'); }
+
+        function deleteService(id) {
+            if(confirm("Excluir este serviço?")) {
+                db.services = db.services.filter(s => s.id !== id);
+                saveData();
+            }
+        }
+
+        // ESTOQUE NOVO COMPLETO
+        function savePart() {
+            const name = document.getElementById('part-name').value;
+            const qty = parseInt(document.getElementById('part-qty').value);
+            const minQty = parseInt(document.getElementById('part-minqty').value) || 5;
+            const cost = parseFloat(document.getElementById('part-cost').value) || 0;
+            const price = parseFloat(document.getElementById('part-price').value) || 0;
+            
+            if(!name) return alert("Preencha o nome da peça!");
+            if(isNaN(qty)) return alert("Preencha a quantidade!");
+            
+            db.stock.push({ 
+                id: Date.now(), 
+                name: name, 
+                qty: qty, 
+                minQty: minQty,
+                cost: cost,
+                price: price
+            });
+            
+            document.getElementById('part-name').value = "";
+            document.getElementById('part-qty').value = "";
+            document.getElementById('part-minqty').value = "5";
+            document.getElementById('part-cost').value = "";
+            document.getElementById('part-price').value = "";
+            saveData();
+            alert("Peça adicionada ao estoque!");
+        }
+
+        function editPartModal(id) {
+            const part = db.stock.find(p => p.id === id);
+            if(!part) {
+                alert("Peça não encontrada!");
+                return;
+            }
+            document.getElementById('edit-part-id').value = part.id;
+            document.getElementById('edit-part-name').value = part.name;
+            document.getElementById('edit-part-qty').value = part.qty;
+            document.getElementById('edit-part-minqty').value = part.minQty || 5;
+            document.getElementById('edit-part-cost').value = part.cost || 0;
+            document.getElementById('edit-part-price').value = part.price || 0;
+            document.getElementById('editPartModal').classList.remove('hidden');
+        }
+
+        function saveEditPart() {
+            const id = parseInt(document.getElementById('edit-part-id').value);
+            const newName = document.getElementById('edit-part-name').value;
+            const newQty = parseInt(document.getElementById('edit-part-qty').value);
+            const newMinQty = parseInt(document.getElementById('edit-part-minqty').value) || 5;
+            const newCost = parseFloat(document.getElementById('edit-part-cost').value) || 0;
+            const newPrice = parseFloat(document.getElementById('edit-part-price').value) || 0;
+            
+            if(!newName) {
+                alert("O nome da peça não pode ficar vazio!");
+                return;
+            }
+            if(isNaN(newQty)) {
+                alert("Quantidade inválida!");
+                return;
+            }
+            
+            const idx = db.stock.findIndex(p => p.id === id);
+            if(idx !== -1) {
+                db.stock[idx] = {
+                    ...db.stock[idx],
+                    name: newName,
+                    qty: newQty,
+                    minQty: newMinQty,
+                    cost: newCost,
+                    price: newPrice
+                };
+                saveData();
+                alert("Peça atualizada com sucesso!");
+                closeEditPartModal();
+            } else {
+                alert("Erro ao encontrar a peça!");
+            }
+        }
+
+        function closeEditPartModal() { 
+            document.getElementById('editPartModal').classList.add('hidden'); 
+        }
+
+        function deletePart(id) {
+            if(confirm("Remover esta peça do estoque?")) {
+                db.stock = db.stock.filter(p => p.id !== id);
+                saveData();
+            }
+        }
+
+        // OS
+        function createOS() {
+            const clientId = document.getElementById('os-client-select').value;
+            if(!clientId) return alert("Selecione um cliente!");
+            const deviceType = document.getElementById('os-type').value;
+            if(!deviceType) return alert("Selecione o tipo do aparelho!");
+            db.os.push({
+                id: Date.now(), clientId: parseInt(clientId),
+                type: deviceType,
+                brand: document.getElementById('os-brand').value,
+                model: document.getElementById('os-model').value,
+                serial: document.getElementById('os-serial').value,
+                problem: document.getElementById('os-problem').value,
+                laudo: document.getElementById('os-laudo').value,
+                parts: document.getElementById('os-parts').value,
+                value: parseFloat(document.getElementById('os-value').value) || 0,
+                warranty: parseInt(document.getElementById('os-warranty').value) || 90,
+                status: 'Aberta',
+                date: new Date().toLocaleDateString()
+            });
+            document.getElementById('os-type').value = ""; document.getElementById('os-brand').value = ""; 
+            document.getElementById('os-model').value = ""; document.getElementById('os-serial').value = "";
+            document.getElementById('os-problem').value = ""; document.getElementById('os-laudo').value = "";
+            document.getElementById('os-parts').value = ""; document.getElementById('os-value').value = ""; 
+            saveData();
+            alert("O.S. Aberta!");
+        }
+
+        function editOS(id) {
+            const os = db.os.find(o => o.id === id);
+            if(!os) return;
+            document.getElementById('edit-os-id').value = id;
+            document.getElementById('edit-type').value = os.type || '';
+            document.getElementById('edit-brand').value = os.brand || '';
+            document.getElementById('edit-model').value = os.model || '';
+            document.getElementById('edit-serial').value = os.serial || '';
+            document.getElementById('edit-problem').value = os.problem || '';
+            document.getElementById('edit-laudo').value = os.laudo || '';
+            document.getElementById('edit-parts').value = os.parts || '';
+            document.getElementById('edit-value').value = os.value;
+            document.getElementById('edit-warranty').value = os.warranty || 90;
+            document.getElementById('edit-status').value = os.status;
+            const select = document.getElementById('edit-client');
+            select.innerHTML = '<option value="">Selecione</option>';
+            db.clients.forEach(c => select.innerHTML += `<option value="${c.id}" ${c.id === os.clientId ? 'selected' : ''}>${c.name}</option>`);
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function saveEditOS() {
+            const id = parseInt(document.getElementById('edit-os-id').value);
+            const idx = db.os.findIndex(o => o.id === id);
+            if(idx === -1) return;
+            db.os[idx] = {
+                ...db.os[idx],
+                clientId: parseInt(document.getElementById('edit-client').value),
+                type: document.getElementById('edit-type').value,
+                brand: document.getElementById('edit-brand').value,
+                model: document.getElementById('edit-model').value,
+                serial: document.getElementById('edit-serial').value,
+                problem: document.getElementById('edit-problem').value,
+                laudo: document.getElementById('edit-laudo').value,
+                parts: document.getElementById('edit-parts').value,
+                value: parseFloat(document.getElementById('edit-value').value) || 0,
+                warranty: parseInt(document.getElementById('edit-warranty').value) || 90,
+                status: document.getElementById('edit-status').value
+            };
+            closeModal(); saveData(); alert("OS atualizada!");
+        }
+
+        function deleteOS(id) { if(confirm("Excluir OS?")) { db.os = db.os.filter(o => o.id !== id); saveData(); } }
+        function closeModal() { document.getElementById('editModal').classList.add('hidden'); }
+        
+        function updateOSStatus(id, status) { 
+            const os = db.os.find(o => o.id === id); 
+            if(os) {
+                os.status = status;
+                saveData();
+                if(status === 'Prontas') {
+                    if(confirm("✅ Aparelho marcado como PRONTO! Deseja enviar notificação?")) sendOSWhatsApp(id);
+                } else if(status === 'Aberta') {
+                    if(confirm("📋 Enviar orçamento para aprovação?")) sendOSWhatsApp(id);
+                }
+            }
+        }
+
+        function printOS(id) {
+            const os = db.os.find(o => o.id === id), client = db.clients.find(c => c.id === os.clientId);
+            document.getElementById('print-os-id').innerText = os.id;
+            document.getElementById('print-os-client').innerText = client?.name || '?';
+            document.getElementById('print-os-date').innerText = os.date;
+            document.getElementById('print-os-type').innerText = os.type || '-';
+            document.getElementById('print-os-brand').innerText = os.brand || '-';
+            document.getElementById('print-os-model').innerText = os.model || '-';
+            document.getElementById('print-os-serial').innerText = os.serial || '-';
+            document.getElementById('print-os-status').innerText = os.status;
+            document.getElementById('print-os-problem').innerText = os.problem || '-';
+            document.getElementById('print-os-laudo').innerText = os.laudo || '-';
+            document.getElementById('print-os-parts').innerText = os.parts || '-';
+            document.getElementById('print-os-value').innerText = os.value.toFixed(2);
+            document.getElementById('print-os-warranty').innerText = os.warranty || 90;
+            document.getElementById('print-firm-name').innerText = db.profile.name;
+            document.getElementById('print-firm-info').innerText = `${db.profile.address} | ${db.profile.phone}`;
+            document.getElementById('print-logo').src = db.profile.logo;
+            document.getElementById('print-signature-name').innerText = db.profile.name;
+            window.print();
+        }
+
+        function previewAndSendOS(id) {
+            currentPreviewOSId = id;
+            const os = db.os.find(o => o.id === id), client = db.clients.find(c => c.id === os.clientId);
+            const statusMessage = os.status === 'Aberta' ? '🔧 Aguardando aprovação' : (os.status === 'Prontas' ? '✅ Pronto retirada!' : os.status);
+            document.getElementById('previewContent').innerHTML = `
+                <div class="border rounded-xl p-4 bg-white">
+                    <div class="flex justify-between items-center mb-4 border-b pb-3">
+                        <div><h2 class="font-bold text-xl">${db.profile.name}</h2><p class="text-xs text-gray-500">${db.profile.address || ''}</p></div>
+                        <img src="${db.profile.logo}" class="w-16 h-16 rounded-full object-cover border">
+                    </div>
+                    <div class="bg-orange-50 p-3 rounded-lg mb-4 text-center"><span class="font-mono font-bold text-lg">OS #${os.id}</span><br><span class="text-xs">${os.date}</span></div>
+                    <div class="grid grid-cols-2 gap-2 text-sm mb-3"><p><strong>👤 Cliente:</strong> ${client?.name}</p><p><strong>📞 Contato:</strong> ${client?.phone || '-'}</p></div>
+                    <div class="grid grid-cols-2 gap-2 text-sm mb-3"><p><strong>📦 Tipo:</strong> ${os.type || '-'}</p><p><strong>🔧 Marca:</strong> ${os.brand || '-'}</p><p><strong>📱 Modelo:</strong> ${os.model || '-'}</p><p><strong>💰 Valor:</strong> R$ ${os.value.toFixed(2)}</p><p><strong>📌 Status:</strong> ${statusMessage}</p><p><strong>🛡️ Garantia:</strong> ${os.warranty || 90} dias</p></div>
+                    <div class="mt-3 p-3 bg-gray-50 rounded-lg"><strong>📋 Defeito:</strong><p class="text-sm mt-1">${os.problem || '-'}</p></div>
+                    <div class="mt-3 p-3 bg-blue-50 rounded-lg"><strong>🔬 Laudo:</strong><p class="text-sm mt-1">${os.laudo || '-'}</p></div>
+                    <div class="mt-3 p-3 bg-green-50 rounded-lg"><strong>⚙️ Peças:</strong><p class="text-sm mt-1">${os.parts || '-'}</p></div>
+                </div>
+            `;
+            document.getElementById('previewModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function sendFromPreview() { if(currentPreviewOSId) { sendOSWhatsApp(currentPreviewOSId); } closePreviewModal(); }
+        function closePreviewModal() { document.getElementById('previewModal').classList.add('hidden'); currentPreviewOSId = null; }
+
+        function sendOSWhatsApp(id) {
+            const os = db.os.find(o => o.id === id), client = db.clients.find(c => c.id === os.clientId);
+            if(!client?.phone) return alert("Cliente sem WhatsApp!");
+            const phone = client.phone.replace(/\D/g, '');
+            if(phone.length < 10) return alert("Número inválido!");
+            
+            let statusMsg = os.status === 'Aberta' ? "\n\n🔧 *AGUARDANDO APROVAÇÃO* 🔧" : (os.status === 'Prontas' ? "\n\n✅ *APARELHO PRONTO!* ✅" : "");
+            const msg = `🏪 *${db.profile.name}*\n\n📋 OS #${os.id}\n📅 ${os.date}\n\n👤 ${client.name}\n📦 ${os.type}\n🔧 ${os.brand} ${os.model}\n💰 R$ ${os.value.toFixed(2)}\n\n📋 Defeito: ${os.problem}\n🔬 Laudo: ${os.laudo}\n⚙️ Peças: ${os.parts}\n${statusMsg}\n\n${db.profile.address || ''}`;
+            window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function addSchedule() { const osId = document.getElementById('schedule-os-select').value, date = document.getElementById('schedule-date').value, time = document.getElementById('schedule-time').value; if(!osId || !date) return alert("Selecione OS e data!"); const os = db.os.find(o => o.id == osId); if(!os) return; db.schedules.push({ id: Date.now(), osId: parseInt(osId), osNumber: os.id, clientName: db.clients.find(c => c.id === os.clientId)?.name || '?', device: `${os.type || ''} ${os.brand || ''}`, date, time }); document.getElementById('schedule-date').value = ""; document.getElementById('schedule-time').value = ""; saveData(); alert("Agendado!"); }
+        function deleteSchedule(id) { if(confirm("Cancelar?")) { db.schedules = db.schedules.filter(s => s.id !== id); saveData(); } }
+        function renderCalendar() { const today = new Date(), year = today.getFullYear(), month = today.getMonth(), firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate(); const cal = document.getElementById('calendar-days'); cal.innerHTML = ""; for(let i = 0; i < firstDay; i++) cal.innerHTML += `<div class="p-2 text-gray-300"></div>`; for(let d = 1; d <= daysInMonth; d++) { const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const has = db.schedules.some(s => s.date === dateStr); cal.innerHTML += `<div class="p-2 rounded-lg calendar-day ${has ? 'bg-orange-100 text-orange-700 font-bold' : 'hover:bg-gray-100'}" onclick="viewScheduleDay('${dateStr}')">${d}</div>`; } const list = document.getElementById('schedule-list'); list.innerHTML = ""; const sorted = [...db.schedules].sort((a,b) => new Date(a.date) - new Date(b.date)); sorted.forEach(s => { list.innerHTML += `<div class="bg-gray-50 p-3 rounded-lg flex justify-between"><div><span class="font-mono text-xs text-orange-600">#${s.osNumber}</span><p class="font-medium text-sm">${s.clientName}</p><p class="text-xs">${s.date} ${s.time || ''}</p></div><button onclick="deleteSchedule(${s.id})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`; }); if(sorted.length === 0) list.innerHTML = '<p class="text-gray-400 text-center p-4">Nenhum agendamento.</p>'; lucide.createIcons(); }
+        function viewScheduleDay(date) { const scheds = db.schedules.filter(s => s.date === date); if(scheds.length === 0) return alert(`Sem agenda para ${date}`); let msg = `📅 ${date}:\n`; scheds.forEach(s => msg += `\n🔧 OS #${s.osNumber} - ${s.clientName} - ${s.device} ${s.time ? `às ${s.time}` : ''}`); alert(msg); }
+        function calcularRebobinagem() { const a = parseInt(document.getElementById('calc-awg').value), e = parseInt(document.getElementById('calc-espiras').value); if(!a||!e) return alert("Preencha!"); const div = document.getElementById('calc-result'); div.classList.remove('hidden'); div.innerHTML = `<div class="flex gap-2"><i data-lucide="check-circle"></i><span>Use fio de Cobre AWG ${a+2} com ${e} espiras.</span></div>`; lucide.createIcons(); }
+
+        function renderAll() {
+            document.getElementById('side-logo').src = db.profile.logo; document.getElementById('header-logo').src = db.profile.logo; document.getElementById('side-firm-name').innerText = db.profile.name; document.getElementById('header-firm-name').innerText = db.profile.name; document.getElementById('signature-preview').innerText = db.profile.name;
+            document.getElementById('dash-abertas').innerText = db.os.filter(o => o.status === 'Aberta').length;
+            document.getElementById('dash-andamento').innerText = db.os.filter(o => o.status === 'Em Andamento').length;
+            document.getElementById('dash-prontas').innerText = db.os.filter(o => o.status === 'Prontas').length;
+            const fat = db.os.reduce((a,o)=>a+(o.value||0),0); document.getElementById('dash-faturamento').innerText = `R$ ${fat.toFixed(2)}`;
+            const select = document.getElementById('os-client-select'); select.innerHTML = '<option value="">Selecione</option>'; db.clients.forEach(c => select.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+            const schedSelect = document.getElementById('schedule-os-select'); schedSelect.innerHTML = '<option value="">Selecione</option>'; db.os.forEach(o => schedSelect.innerHTML += `<option value="${o.id}">#${o.id} - ${o.type || ''} ${o.brand || ''}</option>`);
+            const top = document.getElementById('top-clients-list'); top.innerHTML = ""; const sorted = [...db.clients].sort((a,b)=>db.os.filter(o=>o.clientId===b.id).length - db.os.filter(o=>o.clientId===a.id).length).slice(0,3); sorted.forEach(c => { const ct = db.os.filter(o=>o.clientId===c.id).length; top.innerHTML += `<div class="flex justify-between text-sm bg-slate-50 p-2 rounded"><span>${c.name}</span><span class="font-bold text-orange-600">${ct} os</span></div>`; }); if(sorted.length===0) top.innerHTML = '<p class="text-gray-400">Nenhum cliente.</p>';
+            const grid = document.getElementById('clients-grid'); grid.innerHTML = ""; db.clients.forEach(c => { const ct = db.os.filter(o=>o.clientId===c.id).length; grid.innerHTML += `<div class="bg-white p-5 rounded-2xl shadow-sm border client-card"><div class="flex justify-between items-start mb-3"><div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center font-bold">${c.name[0]}</div><span class="text-xs font-bold text-orange-600">${ct} serviços</span></div><h4 class="font-bold">${c.name}</h4><p class="text-xs text-gray-500">📞 ${c.phone}</p><p class="text-xs text-gray-400">📧 ${c.email || '-'}</p><div class="flex justify-between items-center mt-2"><span>${"⭐".repeat(c.rank)}</span><div class="flex gap-2"><button onclick="editClientModal(${c.id})" class="p-2 bg-blue-50 text-blue-600 rounded-full"><i data-lucide="edit-2" class="w-4 h-4"></i></button><a href="https://wa.me/55${c.phone?.replace(/\D/g,'')}" target="_blank" class="p-2 bg-green-50 text-green-600 rounded-full"><i data-lucide="phone" class="w-4 h-4"></i></a></div></div></div>`; });
+            
+            // Renderizar Estoque NOVO
+            const stockTable = document.getElementById('stock-list-body'); const low = document.getElementById('low-stock-list'); stockTable.innerHTML = ""; low.innerHTML = ""; 
+            if(db.stock.length === 0) {
+                stockTable.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-gray-400">Nenhuma peça cadastrada. Adicione peças acima.验证</td>';
+            } else {
+                db.stock.forEach(p => { 
+                    const isLow = p.qty <= (p.minQty || 5);
+                    const margin = p.cost > 0 ? (((p.price - p.cost) / p.cost) * 100).toFixed(1) : 0;
+                    
+                    if(isLow) low.innerHTML += `<div class="flex justify-between text-sm bg-red-50 p-2 rounded border border-red-200"><strong>${p.name}</strong><span class="text-red-600 font-bold">⚠️ Estoque baixo! (${p.qty}/${p.minQty})</span></div>`; 
+                    
+                    stockTable.innerHTML += `<tr class="border-b hover:bg-gray-50">
+                        <td class="p-3 font-medium">${p.name}</td>
+                        <td class="p-3 text-center">${p.qty} un</td>
+                        <td class="p-3 text-center">${p.minQty || 5} un</td>
+                        <td class="p-3">R$ ${(p.cost || 0).toFixed(2)}</td>
+                        <td class="p-3 font-bold text-green-600">R$ ${(p.price || 0).toFixed(2)}</td>
+                        <td class="p-3 ${margin >= 50 ? 'text-green-600' : margin >= 30 ? 'text-orange-500' : 'text-red-500'}">${margin}%</td>
+                        <td class="p-3"><span class="px-2 py-1 rounded-full text-xs font-bold ${isLow ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${isLow ? '⚠️ REPOR' : '✅ OK'}</span></td>
+                        <td class="p-3"><div class="flex gap-2"><button onclick="editPartModal(${p.id})" class="text-blue-500 hover:text-blue-700 transition" title="Editar peça"><i data-lucide="edit-2" class="w-4 h-4"></i></button><button onclick="deletePart(${p.id})" class="text-red-400 hover:text-red-600 transition" title="Excluir peça"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td>
+                    </tr>`; 
+                });
+            }
+            if(low.innerHTML === "") low.innerHTML = '<p class="text-gray-400">✅ Estoque saudável. Nenhuma peça abaixo da quantidade mínima.</p>';
+            
+            // Renderizar Tabela de Preços
+            const servicesTable = document.getElementById('services-list-body'); servicesTable.innerHTML = ""; 
+            if(db.services.length === 0) servicesTable.innerHTML = '<table><td colspan="5" class="p-4 text-center text-gray-400">Nenhum serviço cadastrado. Adicione serviços acima.验证</tr>';
+            db.services.forEach(s => { servicesTable.innerHTML += `<tr class="border-b"><td class="p-4 font-medium">${s.name}</td><td class="p-4"><span class="px-2 py-1 bg-gray-100 rounded-full text-xs">${s.category}</span></td><td class="p-4 font-bold text-green-600">R$ ${s.price.toFixed(2)}</td><td class="p-4 text-sm text-gray-500">${s.desc || '-'}</td><td class="p-4"><div class="flex gap-2"><button onclick="editServiceModal(${s.id})" class="text-blue-500"><i data-lucide="edit-2" class="w-4 h-4"></i></button><button onclick="deleteService(${s.id})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td></tr>`; });
+            
+            const osTable = document.getElementById('os-list-body'); osTable.innerHTML = ""; db.os.forEach(o => { const client = db.clients.find(c => c.id === o.clientId); osTable.innerHTML += `<tr class="border-b"><td class="p-4 font-mono font-bold">${o.id}</td><td class="p-4">${client?.name || '?'}</td><td class="p-4"><span class="px-2 py-1 bg-gray-100 rounded-full text-xs">${o.type || '-'}</span></td><td class="p-4 text-xs">${o.brand || '-'}/${o.model || '-'}</td><td class="p-4 font-bold text-green-600">R$ ${o.value.toFixed(2)}</td><td class="p-4"><select onchange="updateOSStatus(${o.id}, this.value)" class="text-xs p-1 border rounded"><option ${o.status==='Aberta'?'selected':''}>Aberta</option><option ${o.status==='Em Andamento'?'selected':''}>Em Andamento</option><option ${o.status==='Prontas'?'selected':''}>Prontas</option><option ${o.status==='Entregue'?'selected':''}>Entregue</option></select></td><td class="p-4"><div class="flex gap-2"><button onclick="editOS(${o.id})" class="text-blue-500"><i data-lucide="edit-2" class="w-4 h-4"></i></button><button onclick="printOS(${o.id})" class="text-gray-500"><i data-lucide="printer" class="w-4 h-4"></i></button><button onclick="previewAndSendOS(${o.id})" class="text-green-500"><i data-lucide="eye" class="w-4 h-4"></i></button><button onclick="deleteOS(${o.id})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td></tr>`; });
+            
+            if(db.profile.address) document.getElementById('firm-address').value = db.profile.address; if(db.profile.phone) document.getElementById('firm-phone').value = db.profile.phone; if(db.profile.name) document.getElementById('firm-name').value = db.profile.name;
+            lucide.createIcons(); renderCalendar();
+        }
+
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        renderAll();
+        document.getElementById('sendFromPreviewBtn').onclick = sendFromPreview;
+        window.onclick = function(e) { if(e.target.classList.contains('modal')) { closeModal(); closeEditClientModal(); closeEditServiceModal(); closeEditPartModal(); closePreviewModal(); } }
+        switchTab('dashboard');
+    </script>
+</body>
+</html>
